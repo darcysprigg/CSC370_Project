@@ -17,7 +17,7 @@ CREATE TABLE Event (
     event_name VARCHAR(50) NOT NULL,
     event_date_time DATETIME NOT NULL,
     created_by INT NOT NULL,
-    event_details VARCHAR(200) NOT NULL,
+    text_details VARCHAR(200) NOT NULL,
     group_id INT NOT NULL,  -- hosts
     FOREIGN KEY(group_id) REFERENCES group_table(group_id) ON DELETE CASCADE,  -- hosts
     FOREIGN KEY(created_by) REFERENCES User(user_id) ON DELETE CASCADE -- for implementing constraint that only group admin can create event
@@ -26,8 +26,8 @@ CREATE TABLE Event (
 CREATE TABLE Post (
     post_id INT PRIMARY KEY,
     post_name VARCHAR(150),
-    date_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    text_contents VARCHAR(2000) NOT NULL,
+    date_time_posted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    text_content VARCHAR(2000) NOT NULL,
     user_id INT NOT NULL,  -- uploads
     FOREIGN KEY(user_id) REFERENCES User(user_id) ON DELETE CASCADE  -- uploads
 );
@@ -43,8 +43,8 @@ CREATE TABLE Comment (
     comment_id INT NOT NULL,
     post_id INT NOT NULL,
     commenter_id INT NOT NULL,
-    date_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    text_contents VARCHAR(2000) NOT NULL,
+    date_time_commented TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    text_response VARCHAR(2000) NOT NULL,
     PRIMARY KEY (post_id, comment_id),
     FOREIGN KEY (post_id) REFERENCES Post(post_id) ON DELETE CASCADE,
     FOREIGN KEY (commenter_id) REFERENCES User(user_id) ON DELETE CASCADE
