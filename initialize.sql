@@ -36,7 +36,7 @@ CREATE TABLE Event_Post (
     post_id INT PRIMARY KEY,          -- same key as the superclass
     event_id INT NOT NULL,  -- advertises
     FOREIGN KEY (post_id) REFERENCES Post(post_id) ON DELETE CASCADE,
-    FOREIGN KEY (event_id) REFERENCES Event(event_id) ON DELETE CASCADE  -- advertises
+    FOREIGN KEY (event_id) REFERENCES Event(event_id) ON DELETE RESTRICT  -- advertises
 );
 
 CREATE TABLE Comment (
