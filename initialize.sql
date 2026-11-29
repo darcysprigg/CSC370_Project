@@ -17,17 +17,17 @@ CREATE TABLE Event (
     event_name VARCHAR(50) NOT NULL,
     event_date_time DATETIME NOT NULL,
     created_by INT NOT NULL,
-    event_details VARCHAR(200) NOT NULL,
+    text_details VARCHAR(200) NOT NULL,
     group_id INT NOT NULL,  -- hosts
     FOREIGN KEY(group_id) REFERENCES group_table(group_id) ON DELETE CASCADE,  -- hosts
-    FOREIGN KEY(created_by) REFERENCES User(user_id) ON DELETE CASCADE -- for implementing constraint that only group admin can create event
+    FOREIGN KEY(created_by) REFERENCES User(user_id) ON DELETE RESTRICT
 );
 
 CREATE TABLE Post (
     post_id INT PRIMARY KEY,
     post_name VARCHAR(150),
-    date_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    text_contents VARCHAR(2000) NOT NULL,
+    date_time_posted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    text_content VARCHAR(2000) NOT NULL,
     user_id INT NOT NULL,  -- uploads
     FOREIGN KEY(user_id) REFERENCES User(user_id) ON DELETE CASCADE  -- uploads
 );
@@ -36,15 +36,15 @@ CREATE TABLE Event_Post (
     post_id INT PRIMARY KEY,          -- same key as the superclass
     event_id INT NOT NULL,  -- advertises
     FOREIGN KEY (post_id) REFERENCES Post(post_id) ON DELETE CASCADE,
-    FOREIGN KEY (event_id) REFERENCES Event(event_id) ON DELETE CASCADE  -- advertises
+    FOREIGN KEY (event_id) REFERENCES Event(event_id) ON DELETE RESTRICT  -- advertises
 );
 
 CREATE TABLE Comment (
     comment_id INT NOT NULL,
     post_id INT NOT NULL,
     commenter_id INT NOT NULL,
-    date_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    text_contents VARCHAR(2000) NOT NULL,
+    date_time_commented TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    text_response VARCHAR(2000) NOT NULL,
     PRIMARY KEY (post_id, comment_id),
     FOREIGN KEY (post_id) REFERENCES Post(post_id) ON DELETE CASCADE,
     FOREIGN KEY (commenter_id) REFERENCES User(user_id) ON DELETE CASCADE
@@ -53,7 +53,7 @@ CREATE TABLE Comment (
 CREATE TABLE Member_Of (
     user_id INT NOT NULL,
     group_id INT NOT NULL,
-    role_type ENUM('Regular Group Member', 'Group Admin') DEFAULT 'Regular Group Member',
+    role_type ENUM('Regular Group Member', 'Group Admin', 'Moderator') NOT NULL DEFAULT 'Regular Group Member',
     PRIMARY KEY(user_id, group_id),
     FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE,
     FOREIGN KEY (group_id) REFERENCES group_table(group_id) ON DELETE CASCADE
@@ -87,6 +87,42 @@ BEGIN
     ) THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Does not have admin privileges to create an event';
+    END IF;
+END //
+
+# Created trigger to reassign event owner (created_by values) to a different admin in the event of a demoted admin
+CREATE TRIGGER reassign_events_after_demotion
+AFTER UPDATE ON Member_Of
+FOR EACH ROW
+BEGIN
+    # Check if the update on Member_Of changed role_type from admin value to something else
+    IF OLD.role_type = 'Group Admin'
+       AND NEW.role_type != 'Group Admin' THEN
+
+        # Check if there is another admin to switch ownership of demoted the admin's events
+        IF NOT EXISTS (
+            SELECT 1
+            FROM Member_Of
+            WHERE group_id = NEW.group_id
+              AND role_type = 'Group Admin'
+        ) THEN
+        # If another admin doesn't exist, raise an error with a message and end the trigger
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'One admin left. Demotion denied.';
+        END IF;
+
+        # With a valid admin to switch created_by values to, carry on with the reassigning
+        UPDATE Event
+        SET created_by = (
+            SELECT user_id
+            FROM Member_Of
+            WHERE group_id = NEW.group_id
+              AND role_type = 'Group Admin'
+            LIMIT 1
+        )
+        WHERE group_id = NEW.group_id
+          AND created_by = OLD.user_id;
+
     END IF;
 END //
 
