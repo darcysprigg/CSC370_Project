@@ -69,26 +69,31 @@ CREATE TABLE Is_Attending (
     FOREIGN KEY (event_id) REFERENCES Event(event_id) ON DELETE CASCADE
 );
     
+-- Indices added based on information that may want to be frequently accessed, e.g. by visiting a user/group profile that would list all posts/events, etc.
+-- This was based on what information is visible on other social media sites (e.g. on Twitter and Reddit one can see all comments made by a user)
 
+-- speeds up searching for all events created by a user
 CREATE INDEX idx_event_created_by
 ON Event(created_by);
 
+-- speeds up retrieving all events from a group
 CREATE INDEX idx_event_group_id
 ON Event(group_id);
 
--- Post
+-- speeds up all posts from a user
 CREATE INDEX idx_post_user_id
 ON Post(user_id);
 
--- Comment
+-- speeds up seeing all comments from a user
 CREATE INDEX idx_comment_commenter_id
 ON Comment(commenter_id);
 
--- Member_Of
+-- improves searches for admins of a specific group
+-- therefore improves reassign_events_after_demotion trigger (see below)
 CREATE INDEX idx_member_group_role
 ON Member_Of(group_id, role_type);
 
--- Is_Attending
+-- speeds up getting all attending/interested users in an event
 CREATE INDEX idx_attending_event_status
 ON Is_Attending(event_id, rsvp_status);
 
