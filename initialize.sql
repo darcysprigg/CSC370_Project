@@ -70,6 +70,28 @@ CREATE TABLE Is_Attending (
 );
     
 
+CREATE INDEX idx_event_created_by
+ON Event(created_by);
+
+CREATE INDEX idx_event_group_id
+ON Event(group_id);
+
+-- Post
+CREATE INDEX idx_post_user_id
+ON Post(user_id);
+
+-- Comment
+CREATE INDEX idx_comment_commenter_id
+ON Comment(commenter_id);
+
+-- Member_Of
+CREATE INDEX idx_member_group_role
+ON Member_Of(group_id, role_type);
+
+-- Is_Attending
+CREATE INDEX idx_attending_event_status
+ON Is_Attending(event_id, rsvp_status);
+
 /* Contraint: No regular group member can create an event for their group
  * Relations: Member_Of(user_id, group_id, role_type), Event(event_id, created_by, group_id)
  * There does not exist an event in which the creator is a 'Regular Group Member' of the group hosting the event
