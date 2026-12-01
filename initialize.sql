@@ -19,6 +19,7 @@ CREATE TABLE Event (
     created_by INT NOT NULL,
     text_details VARCHAR(200) NOT NULL,
     group_id INT NOT NULL,  -- hosts
+    capacity INT DEFAULT 255,
     FOREIGN KEY(group_id) REFERENCES group_table(group_id) ON DELETE CASCADE,  -- hosts
     FOREIGN KEY(created_by) REFERENCES User(user_id) ON DELETE RESTRICT
 );
@@ -103,6 +104,67 @@ ON Is_Attending(event_id, rsvp_status);
  */
 DELIMITER //
 
+CREATE TRIGGER event_capacity_insert
+BEFORE INSERT ON Is_Attending
+FOR EACH ROW
+BEGIN
+    DECLARE cur_capacity INT;
+    DECLARE cur_attending INT;
+
+    -- Get the event's capacity
+    SELECT capacity
+    INTO cur_capacity
+    FROM Event
+    WHERE event_id = NEW.event_id;
+
+    -- Count current attendees
+    SELECT COUNT(*)
+    INTO cur_attending
+    FROM Is_Attending
+    WHERE event_id = NEW.event_id
+      AND rsvp_status = 'Attending';
+
+    -- Prevent attendance from exceeding capacity
+    IF NEW.rsvp_status = 'Attending'
+       AND cur_attending >= cur_capacity THEN
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Event has reached maximum capacity';
+
+    END IF;
+END //
+
+CREATE TRIGGER event_capacity_update
+BEFORE UPDATE ON Is_Attending
+FOR EACH ROW
+BEGIN
+    DECLARE cur_capacity INT;
+    DECLARE cur_attending INT;
+
+    -- Get the event's capacity
+    SELECT capacity
+    INTO cur_capacity
+    FROM Event
+    WHERE event_id = NEW.event_id;
+
+    -- Count current attendees, excluding the user being updated
+    SELECT COUNT(*)
+    INTO cur_attending
+    FROM Is_Attending
+    WHERE event_id = NEW.event_id
+      AND rsvp_status = 'Attending'
+      AND user_id != OLD.user_id;
+
+    -- Prevent attendance from exceeding capacity
+    IF NEW.rsvp_status = 'Attending'
+       AND cur_attending >= cur_capacity THEN
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Event has reached maximum capacity';
+
+    END IF;
+END //
+
 CREATE TRIGGER event_creation_constraint
 BEFORE INSERT ON Event
 FOR EACH ROW
@@ -116,6 +178,7 @@ BEGIN
         SET MESSAGE_TEXT = 'Does not have admin privileges to create an event';
     END IF;
 END //
+
 
 # Created trigger to reassign event owner (created_by values) to a different admin in the event of a demoted admin
 CREATE TRIGGER reassign_events_after_demotion

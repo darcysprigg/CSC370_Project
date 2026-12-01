@@ -1,13 +1,14 @@
 USE project_database;
 
 -- Values for testing event_creation_constraint
-INSERT INTO group_table (group_id, group_name)
+INSERT IGNORE INTO group_table (group_id, group_name)
 VALUES (470001, 'Study Group'),
        (470002, 'Magic Appreciation Society'),
-       (470003, 'Board Game Club');
+       (470003, 'Board Game Club'),
+       (470004, 'Movie Club');
 
 
-INSERT INTO User (user_id, username, email)
+INSERT IGNORE INTO User (user_id, username, email)
 VALUES (000001, 'confused_student', 'confused_student@uvic.ca'),
        (000002, 'best_tutor', 'best_tutor@uvic.ca'),
        (000003, 'Harry Potter', 'harry_potter@uvic.ca'),
@@ -19,14 +20,17 @@ VALUES (000001, 'confused_student', 'confused_student@uvic.ca'),
        (000009, 'Luigi', 'luigi_bro@uvic.ca'),  -- not in a group
        (000010, 'Zuko', 'z_honour@uvic.ca');  -- not in a group
 
-INSERT INTO Member_Of (user_id, group_id, role_type)
+INSERT IGNORE INTO Member_Of (user_id, group_id, role_type)
 VALUES (000001, 470001, 'Regular Group Member'),
        (000002, 470001, 'Group Admin'),
        (000001, 470003, 'Regular Group Member'),
        (000003, 470001, 'Regular Group Member'),
        (000003, 470002, 'Group Admin'),
        (000003, 470003, 'Regular Group Member'),
-       (000004, 470003, 'Regular Group Member');
+       (000004, 470003, 'Regular Group Member'),
+       (000003, 470004, 'Group Admin'),
+       (000004, 470004, 'Regular Group Member'),
+       (000005, 470004, 'Regular Group Member');
 
 -- insert fails b/c user's role type is regular group member
 -- INSERT INTO Event (event_id, event_name, event_date_time, created_by, event_details, group_id)
@@ -35,7 +39,8 @@ VALUES (000001, 470001, 'Regular Group Member'),
 
 -- insert passes b/c user's role type is group admin
 -- insert passes b/c user's role type is group admin
-INSERT INTO Event (event_id, event_name, event_date_time, created_by, event_details, group_id)
+INSERT IGNORE INTO Event
+(event_id, event_name, event_date_time, created_by, text_details, group_id)
 VALUES
     (450002, 'Study Cafe', '2026-11-01 12:00:00',
      000002, 'Visit the RUG for a relaxing place to study!', 470001),
@@ -62,10 +67,18 @@ VALUES
      000003, 'Learn obscure spells to confuse your enemeies!', 470002),
      
      (450010, 'Healing Spells 101', '2026-11-21 18:00:00',
-     000003, 'Learn basic healing spells to cut down on the amount of trips to the Hospital Wing!', 470002);
+     000003, 'Learn basic healing spells to cut down on the amount of trips to the Hospital Wing!', 470002),
+     
+     (450011, 'Harry Potter Movie Marathon', '2027-01-21 18:00:00',
+     000003, 'Watch all eight Harry Potter movies consecutively!', 470004);
 
+INSERT IGNORE INTO Event
+(event_id, event_name, event_date_time, created_by, text_details, group_id, capacity)
+VALUES
+(450012, 'LOTR Movie Marathon', '2027-01-21 18:00:00',
+     000003, 'Watch all three LOTR movies consecutively!', 470004, 5);
 
-INSERT INTO POST (post_id, post_name, text_contents, user_id)
+INSERT IGNORE INTO POST (post_id, post_name, text_content, user_id)
 VALUES (000001, "What is your favorite food at the Cove?", "Looking for some suggestions", 000001),
        (000002, "Who stole my bike?", "Please return it!!!", 000002),
        -- posts of users who are not a member of a group
@@ -84,13 +97,13 @@ VALUES (000001, "What is your favorite food at the Cove?", "Looking for some sug
        (500015, "Sand sucks", "Sand is the worst!!", 000005);
 
 
-INSERT INTO COMMENT (comment_id, post_id, commenter_id, text_contents)
+INSERT IGNORE INTO COMMENT (comment_id, post_id, commenter_id, text_response)
 VALUES (000001, 000001, 000005, "It's all terrible, try the Mystic Market Instead!"),
         (000002, 000001, 000003, "I have had decent luck with the Pizza"),
         (000003, 000002, 000003, "Stop looking, its mine now");
 
 
-INSERT INTO Is_Attending (user_id, event_id, rsvp_status)
+INSERT IGNORE INTO Is_Attending (user_id, event_id, rsvp_status)
 VALUES
     -- Study Cafe (3 attending, 1 interested)
     (000001, 450002, 'Attending'),
@@ -114,6 +127,14 @@ VALUES
 
     -- Final Exam Preparation (2 interested, nobody attending)
     (000003, 450006, 'Interested'),
-    (000004, 450006, 'Interested');
+    (000004, 450006, 'Interested'),
+
+    -- LOTR Movie Marathon (3 Attending, 3 interested)
+    (000001, 450012, 'Attending'),
+    (000002, 450012, 'Attending'),
+    (000003, 450012, 'Attending'),
+    (000004, 450012, 'Interested'),
+    (000005, 450012, 'Interested'),
+    (000006, 450012, 'Interested');
 
 -- Events 450007 and 450008 intentionally have no RSVP records.
