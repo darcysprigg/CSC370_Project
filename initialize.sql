@@ -98,10 +98,7 @@ ON Member_Of(group_id, role_type);
 CREATE INDEX idx_attending_event_status
 ON Is_Attending(event_id, rsvp_status);
 
-/* Contraint: No regular group member can create an event for their group
- * Relations: Member_Of(user_id, group_id, role_type), Event(event_id, created_by, group_id)
- * There does not exist an event in which the creator is a 'Regular Group Member' of the group hosting the event
- */
+
 DELIMITER //
 
 CREATE TRIGGER event_capacity_insert
@@ -165,6 +162,11 @@ BEGIN
     END IF;
 END //
 
+
+/* Contraint: No regular group member can create an event for their group
+ * Relations: Member_Of(user_id, group_id, role_type), Event(event_id, created_by, group_id)
+ * There does not exist an event in which the creator is a 'Regular Group Member' of the group hosting the event
+ */    
 CREATE TRIGGER event_creation_constraint
 BEFORE INSERT ON Event
 FOR EACH ROW
