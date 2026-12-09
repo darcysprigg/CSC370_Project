@@ -13,7 +13,7 @@ VALUES (000001, 'confused_student', 'confused_student@uvic.ca'),
        (000002, 'best_tutor', 'best_tutor@uvic.ca'),
        (000003, 'Harry Potter', 'harry_potter@uvic.ca'),
        (000004, 'Ronald Weasley', 'ron@uvic.ca'),
-       (000005, 'Luke Skywalker', 'Lukey@uvic.ca'), -- not in a group
+       (000005, 'Luke Skywalker', 'Lukey@uvic.ca'),
        (000006, 'Nightwing', 'nightwing@uvic.ca'),  -- not in a group
        (000007, 'Robin', 'robin_redemption@uvic.ca'),  -- not in a group
        (000008, 'Mario', 'super_mario@uvic.ca'),  -- not in a group
@@ -94,7 +94,9 @@ VALUES (000001, "What is your favorite food at the Cove?", "Looking for some sug
        (500012, "Best friend and sister keep fighting", "Whose side do I take when they argue? My twin's or my best friend's?", 000005),
        (500013, "Incompetent Hero", "Red Robin is a pathetic excuse for a hero.", 000007),
        (500014, "Lost Princess", "Please stop kidnapping Princess Peach! It's already hard to schedule dates, Bowser.", 000008),
-       (500015, "Sand sucks", "Sand is the worst!!", 000005);
+       (500015, "Sand sucks", "Sand is the worst!!", 000005),
+       (500016, "Racoon Flight", "Any tips on getting longer air time?", 000008),
+       (500017, "Brother Rivalry", "My brothers don't know how to express affection without fighting :(", 000006);
 
 
 INSERT IGNORE INTO COMMENT (comment_id, post_id, commenter_id, text_response)
