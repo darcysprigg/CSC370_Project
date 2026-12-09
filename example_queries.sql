@@ -7,10 +7,10 @@ SELECT email
 From User;
 
 -- Get list of all comments on a post, sorted by time
-SELECT commenter_id, date_time, text_contents
+SELECT commenter_id, date_time_commented, text_response
 FROM Comment
 WHERE post_id = 000001
-ORDER BY date_time ASC;
+ORDER BY date_time_commented ASC;
 
 -- Determine how many people are attending each non-empty event
 SELECT Event.event_id, Event.event_name, COUNT(user_id) AS Attendee_Count
@@ -49,6 +49,16 @@ WHERE User.user_id NOT IN (
     SELECT Member_Of.user_id
     FROM Member_Of
 )
+GROUP BY User.user_id
+ORDER BY PostCounts DESC, User.username
+LIMIT 3;
+
+-- Simplify the subquery above to a single query
+SELECT User.user_id, User.username, User.email, COUNT(Post.post_id) AS PostCounts
+FROM User
+JOIN Post ON (User.user_id = Post.user_id)
+LEFT JOIN Member_Of ON (User.user_id = Member_Of.user_id)
+WHERE Member_Of.user_id IS NULL
 GROUP BY User.user_id
 ORDER BY PostCounts DESC, User.username
 LIMIT 3;
